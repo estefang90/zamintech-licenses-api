@@ -1,0 +1,105 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model License {
+  id          Int       @id @default(autoincrement())
+  company     String
+  contact     String
+  email       String
+  product     String
+  plan        String
+  status      String    @default("Trial")
+  maxUsers    Int       @default(1)
+  offlineDays Int       @default(0)
+  users       Int       @default(0)
+  key         String    @unique
+  machineId   String?
+  ip          String?
+  port        Int       @default(3000)
+  version     String?
+  issued      DateTime  @default(now())
+  expires     DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  sessions    Session[]
+  errors      ErrorLog[]
+  backups     Backup[]
+  activations Activation[]
+}
+
+model Session {
+  id          Int       @id @default(autoincrement())
+  licenseId   Int
+  userName    String?
+  pcName      String?
+  ipLocal     String?
+  connectedAt DateTime  @default(now())
+  lastPing    DateTime  @default(now())
+  active      Boolean   @default(true)
+
+  license     License   @relation(fields: [licenseId], references: [id])
+}
+
+model ErrorLog {
+  id          Int       @id @default(autoincrement())
+  licenseId   Int
+  company     String
+  product     String
+  version     String?
+  severity    String
+  code        String
+  message     String
+  module      String?
+  resolved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  license     License   @relation(fields: [licenseId], references: [id])
+}
+
+model Backup {
+  id                Int       @id @default(autoincrement())
+  licenseId         Int
+  size              String?
+  destination       String?
+  integrity         String    @default("ok")
+  consecutiveFails  Int       @default(0)
+  createdAt         DateTime  @default(now())
+
+  license           License   @relation(fields: [licenseId], references: [id])
+}
+
+model Activation {
+  id          Int       @id @default(autoincrement())
+  licenseId   Int
+  machineId   String
+  ip          String?
+  activatedAt DateTime  @default(now())
+
+  license     License   @relation(fields: [licenseId], references: [id])
+}
+
+model ProductVersion {
+  id        Int       @id @default(autoincrement())
+  product   String
+  version   String
+  notes     String?
+  breaking  Boolean   @default(false)
+  released  DateTime  @default(now())
+
+  @@unique([product, version])
+}
+
+model AdminUser {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  name      String
+  createdAt DateTime  @default(now())
+}

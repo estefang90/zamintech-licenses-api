@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "License" ADD COLUMN     "users" INTEGER NOT NULL DEFAULT 0;
